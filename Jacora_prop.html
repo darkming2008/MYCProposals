@@ -23,6 +23,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-ap
 .pk button small{font-weight:400}.pk button b{color:var(--ink)}
 .tq,.mod button,.mod .vp{text-decoration:underline;color:var(--bl);font-weight:600}
 .nonat{margin-top:12px;background:#FDECEA;border:1.5px solid var(--red);border-radius:8px;padding:10px 12px;font-size:14px;color:#7A1A12}.nonat b{color:var(--red)}
+.phs{background:var(--hl);border:1px solid #CBD5F5;border-radius:8px;padding:8px 12px;margin:14px 0 6px;font-size:13.5px}.phs b{color:var(--bl);font-size:14.5px}.phs span{color:var(--mu)}
 </style></head><body>
 <style>
 header{background:var(--s);border-bottom:3px solid var(--red)}
@@ -90,7 +91,7 @@ ul{margin:6px 0 4px;padding-left:20px}li{margin:3px 0}
 table.gt{border-collapse:collapse;font-size:12px;min-width:100%}
 .gt th,.gt td{border-bottom:1px solid #E7EBF2;padding:0;height:22px;text-align:center}
 .gt th{font-weight:600;color:var(--mu);min-width:20px;font-size:11px}
-.gt .nm{position:sticky;left:0;background:var(--s);text-align:left;padding:0 8px;min-width:210px;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2;border-right:1px solid var(--ln)}
+.gt .nm{position:sticky;left:0;background:var(--s);text-align:left;padding:3px 8px;min-width:260px;max-width:260px;white-space:normal;overflow:visible;line-height:1.25;z-index:2;border-right:1px solid var(--ln)}.gt tr:not(.gp) td{height:auto}
 .gt tr.gp td{background:#F2F4F8;font-weight:700;color:var(--bl);height:24px;text-align:left}.gt tr.gp .nm{background:#F2F4F8}
 .gt td.b{background:var(--bl)}.gt td.b.p{background:#0A7C62}.gt td.b.r{background:#E0A800}.gt td.b.g{background:repeating-linear-gradient(45deg,#B8C0CF,#B8C0CF 4px,#D3D9E3 4px,#D3D9E3 8px)}
 .gt td.m{color:var(--red);font-size:13px}
@@ -326,9 +327,16 @@ function renderCron(){
  h+='<tr class="gp"><td class="nm">Hitos</td>';for(let w=1;w<=N;w++)h+='<td class="m">'+(B.H[w]?'◆':'')+'</td>';h+='</tr></tbody></table>';
  $('gantt').innerHTML=h;
  const js=[];Object.keys(B.J).forEach(w=>B.J[w].forEach(x=>js.push([+w,x])));js.sort((a,b)=>a[0]-b[0]);
- $('jac').innerHTML='<ul class="jl">'+js.map(j=>'<li><b>Antes de la semana '+j[0]+':</b> '+esc(j[1])+'</li>').join('')+'</ul>';
+ const hrs=[0,0];[...sel].forEach(id=>{const m=by[id];hrs[(id==='core0'||m.w==='F0')?0:1]+=m.a+m.d});
+ const ph=w=>w<P.ps?0:1,PN=['Fase 0','Fase 1'];
+ const phTxt=(i,nj,nh)=>'<div class="phs"><b>'+PN[i]+'</b> <span>· '+(i?'semanas '+P.ps+' a '+N:'semanas 1 a '+(P.ps-1))+' · '+Math.round(hrs[i]).toLocaleString('es-CO')+' horas · '+nh+' hitos · '+nj+' tareas de Jacora</span></div>';
+ const grp2=(arr,lab)=>[0,1].map(i=>{const a=arr.filter(x=>ph(x[0])==i);return a.length?'<ul class="jl">'+a.map(lab).join('')+'</ul>':''});
+ const jb=[0,1].map(i=>js.filter(x=>ph(x[0])==i).length);
  const hs=[];Object.keys(B.H).forEach(w=>B.H[w].forEach(x=>hs.push([+w,x])));hs.sort((a,b)=>a[0]-b[0]);
- $('hit').innerHTML='<ul class="jl">'+hs.map(j=>'<li><b>Semana '+j[0]+':</b> '+esc(j[1])+'</li>').join('')+'</ul>'}
+ const hb=[0,1].map(i=>hs.filter(x=>ph(x[0])==i).length);
+ const L1=grp2(js,j=>'<li><b>Antes de la semana '+j[0]+':</b> '+esc(j[1])+'</li>'),L2=grp2(hs,j=>'<li><b>Semana '+j[0]+':</b> '+esc(j[1])+'</li>');
+ $('jac').innerHTML=[0,1].map(i=>phTxt(i,jb[i],hb[i])+L1[i]).join('');
+ $('hit').innerHTML=[0,1].map(i=>phTxt(i,jb[i],hb[i])+L2[i]).join('')}
 /* ---------- pantallas (wireframes) ---------- */
 const UPG=new Set(['k5','k6','b1','b3','b4','b5','b6']);
 const REPL={c08:'k5',d03:'k6',d02:'b5',c14:'b4',c02:'b3'};
