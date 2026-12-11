@@ -24,6 +24,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-ap
 .tq,.mod button,.mod .vp{text-decoration:underline;color:var(--bl);font-weight:600}
 .nonat{margin-top:12px;background:#FDECEA;border:1.5px solid var(--red);border-radius:8px;padding:10px 12px;font-size:14px;color:#7A1A12}.nonat b{color:var(--red)}
 .phs{background:var(--hl);border:1px solid #CBD5F5;border-radius:8px;padding:8px 12px;margin:14px 0 6px;font-size:13.5px}.phs b{color:var(--bl);font-size:14.5px}.phs span{color:var(--mu)}
+.sumg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:14px}.sc{background:var(--s);border:1px solid var(--ln);border-radius:10px;padding:14px}.sc.tot{border:2px solid var(--bl);background:var(--hl)}.sc h3{margin:0 0 2px;font-size:15px;color:var(--bl)}.sc .sb{font-size:12.5px;color:var(--mu);margin-bottom:8px}.sc .r{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px solid #E7EBF2;font-size:13.5px}.sc .r b{white-space:nowrap}.sc ul{margin:8px 0 0;padding-left:18px;font-size:12.5px;color:var(--mu)}
 </style></head><body>
 <style>
 header{background:var(--s);border-bottom:3px solid var(--red)}
@@ -173,6 +174,7 @@ footer{max-width:1120px;margin:0 auto;padding:0 20px 30px;color:var(--mu);font-s
  <p class="lead">El plan semana a semana cambia con los módulos que elija. Las semanas son de calendario, contadas desde el inicio del proyecto.</p>
  <div class="cfg" id="cfg-c"></div>
  <div class="kpis" id="ckp"></div>
+ <div class="sumg" id="csum"></div>
  <div class="card"><h2>Vista general por semanas</h2>
   <div class="lg"><span><i style="background:var(--bl)"></i>Arquitecto</span><span><i style="background:#0A7C62"></i>Programador</span><span><i style="background:#E0A800"></i>Investigación con usuarios</span><span><i style="background:#B8C0CF"></i>Operación en paralelo</span><span style="color:var(--red)">◆ Hito</span></div>
   <div class="gw" id="gantt"></div></div>
@@ -319,6 +321,12 @@ function cfgBar(el){
  el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go))}
 function renderCron(){
  const B=build(sel),N=B.N,P=B.P;
+ const isF0=id=>id==='core0'||by[id].w==='F0',cc=id=>by[id].cont||D.CONT;
+ const S=[0,1].map(i=>{const ids=[...sel].filter(id=>(isF0(id)?0:1)===i);return {ids,h:ids.reduce((a,id)=>a+by[id].a+by[id].d,0),pr:ids.reduce((a,id)=>a+by[id].price,0),ct:Math.round(ids.reduce((a,id)=>a+by[id].price*cc(id),0))}});
+ const TT={ids:[...sel],h:S[0].h+S[1].h,pr:S[0].pr+S[1].pr,ct:S[0].ct+S[1].ct};
+ const card=(cls,t,sb,o,wk)=>'<div class="sc '+cls+'"><h3>'+t+'</h3><div class="sb">'+sb+'</div><div class="r"><span>Duración</span><b>'+wk+'</b></div><div class="r"><span>Horas</span><b>'+Math.round(o.h).toLocaleString('es-CO')+' h</b></div><div class="r"><span>Inversión</span><b>'+f(o.pr)+'</b></div><div class="r"><span>Contingencia</span><b>'+f(o.ct)+'</b></div><div class="r"><span>Techo</span><b>'+f(o.pr+o.ct)+'</b></div><ul>'+o.ids.map(id=>'<li>'+esc(by[id].n)+'</li>').join('')+'</ul></div>';
+ const mo=n=>n+(n==1?' módulo':' módulos');
+ $('csum').innerHTML=card('tot','Total del proyecto','Núcleo y '+mo(sel.size-2)+' elegidos',TT,N+' semanas')+card('','Fase 0','Semanas 1 a '+(P.ps-1)+' (con 30 días de operación en paralelo hasta la 13)',S[0],(P.ps-1)+' semanas')+card('','Fase 1','Semanas '+P.ps+' a '+N+' (incluye 60 días de operación en paralelo)',S[1],(N-P.ps+1)+' semanas');
  $('ckp').innerHTML=[[N+' semanas','duración total del calendario'],['semana '+B.P.ps,'inicia la construcción de la Fase 1'],['semana '+P.gl,'puesta en marcha'],[(sel.size-2)+'','módulos además del núcleo']].map(k=>'<div class="kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('');
  let h='<table class="gt"><thead><tr><th class="nm">Actividad</th>';for(let w=1;w<=N;w++)h+='<th>'+w+'</th>';h+='</tr></thead><tbody>';
  let grp='';const GN={F0:'Fase 0 · Arquitecto',F1:'Fase 1 · Programador y arquitecto'};
